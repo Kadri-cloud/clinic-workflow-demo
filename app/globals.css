@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-martian), ui-monospace, monospace;
+
+  /* Surgical green: the colour theatres use to rest the eye. */
+  --color-primary: #16604e;
+  --color-primary-strong: #0e4a3c;
+  --color-wash: #e5f0ec;
+
+  --color-paper: #f5f7f6;
+  --color-card: #ffffff;
+  --color-ink: #0f1c19;
+  --color-muted: #5b6a66;
+  --color-faint: #8f9c98;
+  --color-line: #e0e6e3;
+
+  --color-danger: #be3128;
+  --color-danger-wash: #fbe9e7;
+  --color-warning: #9a5d06;
+  --color-warning-wash: #fcf0db;
+  --color-info: #285a9f;
+  --color-info-wash: #e7eef8;
+
+  /* Queue screen: a monitor in a dark room. */
+  --color-board: #07100e;
+  --color-board-line: #1a2a26;
+  --color-trace: #43e29b;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  @apply bg-paper text-ink font-sans text-sm antialiased;
+}
+
+/* Inputs share one look. It sits in the components layer so any utility at the call site overrides it. */
+@layer components {
+  .field {
+    @apply h-9 w-full rounded-lg border border-line bg-card px-3 text-sm text-ink transition-colors placeholder:text-faint hover:border-faint focus:border-primary focus:outline-none focus:ring-3 focus:ring-primary/15 disabled:bg-paper disabled:text-muted;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* The patient's token is printed on a notched ticket wherever it appears. */
+.ticket {
+  mask:
+    radial-gradient(circle var(--notch, 4px) at left, #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch, 4px) at right, #0000 97%, #000) right / 51% 100% no-repeat;
+}
+
+@keyframes beat {
+  0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-primary) 45%, transparent); }
+  70%, 100% { box-shadow: 0 0 0 6px transparent; }
+}
+.beat { animation: beat 1.8s ease-out infinite; }
+
+@keyframes sweep { to { transform: translateX(-50%); } }
+.sweep { animation: sweep 6s linear infinite; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+}
+.rise { animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.print-sheet { display: none; }
+@media print {
+  body > :not(.print-sheet) { display: none !important; }
+  .print-sheet { display: block; color: #000; }
+}
